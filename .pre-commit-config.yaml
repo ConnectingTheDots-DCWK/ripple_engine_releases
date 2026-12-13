@@ -1,0 +1,31 @@
+# Setup, once per clone:
+#   pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
+# Pre-commit stays fast. There is no build or test here, so no pre-push runner
+# (`ctd-pre-push`) either: the branch-name check is the only pre-push hook.
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0   # keep current with `pre-commit autoupdate`
+    hooks:
+      # Markdown is excluded: two trailing spaces are a hard break.
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+      - id: check-added-large-files
+        args: ['--maxkb=1024']   # more than this is a decision: LFS or a download step
+
+  - repo: https://github.com/ConnectingTheDots-DCWK/ctd_harness
+    rev: v0.1.4   # keep current with `pre-commit autoupdate`
+    hooks:
+      - id: ctd-commit-msg
+      - id: ctd-branch-name
+      - id: ctd-scan-secrets   # pre-commit stage
+      - id: ctd-lint-claude-md
+      - id: ctd-check-changelog
